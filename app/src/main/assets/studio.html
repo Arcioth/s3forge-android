@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>s3forge · Android OTG Studio</title>
+<style>
+  :root {
+    --bg: #090a0d;
+    --bg-elev: #111319;
+    --bg-card: #161922;
+    --bg-input: #0d0f14;
+    --border: #252a38;
+    --border-bright: #363d52;
+    --text: #eef1f7;
+    --text-dim: #8b94a8;
+    --text-muted: #5b6376;
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.14);
+    --amber-glow: rgba(245, 158, 11, 0.28);
+    --emerald: #10b981;
+    --emerald-dim: rgba(16, 185, 129, 0.14);
+    --cyan: #38bdf8;
+    --red: #ef4444;
+    --red-dim: rgba(239, 68, 68, 0.14);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
+  button, input, select {
+    font: inherit;
+    color: inherit;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-bottom: 78px;
+  }
+
+  /* Top Hardware Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(9, 10, 13, 0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px 10px;
+  }
+
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .brand-hex {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(245, 158, 11, 0.05));
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    display: grid;
+    place-items: center;
+    color: var(--amber);
+    font-weight: 800;
+    font-family: var(--mono);
+    font-size: 13px;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.16);
+  }
+
+  .brand-title {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-size: 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--amber);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .usb-strip {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .port-select {
+    width: 100%;
+    min-height: 40px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    text-overflow: ellipsis;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-dim);
+  }
+
+  .status-pill.live {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: var(--emerald-dim);
+    color: #6ee7b7;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+
+  .status-pill.live .dot {
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+  }
+
+  /* Buttons */
+  .btn {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-bright);
+    background: var(--bg-card);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+    border-color: #fbbf24;
+    color: #0b0c10;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.24);
+  }
+
+  .btn-danger {
+    background: var(--red-dim);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  /* Progress & Log Banner */
+  .progress-card {
+    margin: 10px 14px 0;
+    background: var(--bg-card);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: none;
+  }
+
+  .progress-card.active {
+    display: block;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-input);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #d97706, #fbbf24);
+    transition: width 0.12s linear;
+  }
+
+  /* Main Container */
+  .content {
+    flex: 1;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel.active {
+    display: flex;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .vault-card {
+    background: linear-gradient(160deg, #161a24, #111319);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .vault-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .vault-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--amber-dim);
+    color: var(--amber);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    white-space: nowrap;
+  }
+
+  .vault-desc {
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .softap-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.09);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 5px 9px;
+    border-radius: 8px;
+    align-self: flex-start;
+  }
+
+  .options-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+
+  .chk-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .chk-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--amber);
+  }
+
+  .seg-row {
+    display: grid;
+    grid-template-columns: 1fr 94px auto;
+    gap: 8px;
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+  }
+
+  .seg-name {
+    font-family: var(--mono);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .seg-size {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  .input {
+    min-height: 38px;
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 9px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--amber);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+  }
+
+  .stat-k {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .stat-v {
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .part-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .part-table th, .part-table td {
+    text-align: left;
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .part-table th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+
+  .nvs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 78px 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  @media (max-width: 520px) {
+    .nvs-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Console & Serial */
+  .console {
+    background: #060709;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #d6dde9;
+    height: 155px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .console.tall {
+    height: 330px;
+    color: #a7f3d0;
+  }
+
+  .tx-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: rgba(11, 13, 18, 0.96);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+  }
+
+  .nav-btn {
+    min-height: 52px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .nav-btn.active {
+    background: var(--amber-dim);
+    color: var(--amber);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+  }
+
+  .nav-ico {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    background: #181c26;
+    border: 1px solid var(--amber);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    display: none;
+    max-width: 90vw;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-hex">S3</div>
+        <div>
+          <div class="brand-title">s3forge <span class="brand-sub">OTG ANDROID</span></div>
+        </div>
+      </div>
+      <div id="usbBadge" class="status-pill">
+        <span class="dot"></span>
+        <span id="usbBadgeText">No OTG</span>
+      </div>
+    </div>
+    <div class="usb-strip">
+      <select id="portSelect" class="port-select" aria-label="USB Serial Port"></select>
+      <button class="btn btn-sm" type="button" onclick="refreshPorts()">Scan</button>
+      <button id="connectBtn" class="btn btn-sm btn-primary" type="button" onclick="toggleConnect()">Connect</button>
+    </div>
+  </header>
+
+  <div id="progressCard" class="progress-card" role="status" aria-live="polite">
+    <div class="progress-meta">
+      <span id="progressLabel">Preparing flasher stub...</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </div>
+
+  <main class="content">
+    <!-- TAB 1: BUILT-IN VAULT -->
+    <section id="tab-vault" class="panel active">
+      <div class="options-row">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
+          Baud
+          <select id="baudSelect" class="input" style="width:98px;min-height:32px;">
+            <option value="921600" selected>921600</option>
+            <option value="460800">460800</option>
+            <option value="115200">115200</option>
+          </select>
+        </label>
+        <label class="chk-label">
+          <input id="verifyMd5" type="checkbox" checked />
+          Verify MD5
+        </label>
+        <label class="chk-label">
+          <input id="eraseBefore" type="checkbox" />
+          Pre-Erase
+        </label>
+      </div>
+
+      <div class="section-head">
+        <span class="section-title">Offline ESP32-S3 Firmware Vault</span>
+      </div>
+      <div id="vaultList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+
+    <!-- TAB 2: CUSTOM BUNDLES & BINS -->
+    <section id="tab-custom" class="panel">
+      <div class="section-head">
+        <span class="section-title">Custom .ZIP / Multi-Offset .BIN Queue</span>
+        <button class="btn btn-sm btn-primary" type="button" onclick="bridgeCall('pickCustomFiles')">+ Pick Files</button>
+      </div>
+
+      <div class="card">
+        <div id="customEmpty" style="color:var(--text-dim);font-size:13px;">
+          Load any <strong>esp32-flash-tool .zip</strong> bundle (with <code>partitions.csv</code>) or multiple <code>.bin</code> files directly from phone storage.
+        </div>
+        <div id="customSegments" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div class="grid-2" style="margin-top:4px;">
+          <button class="btn btn-sm" type="button" onclick="bridgeCall('exportCustomZip')">Export .zip</button>
+          <button class="btn btn-sm" type="button" onclick="bridgeCall('exportMergedBin')">Merge 0x0 .bin</button>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-sm" type="button" onclick="bridgeCall('clearSegments')">Clear Queue</button>
+          <button class="btn btn-primary" type="button" onclick="flashCustomQueue()">Flash Queue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHIP PROBE & NVS -->
+    <section id="tab-chip" class="panel">
+      <div class="section-head">
+        <span class="section-title">Silicon Probe & Partition Map</span>
+        <button class="btn btn-sm btn-primary" type="button" onclick="runProbe()">Probe Chip</button>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div class="stat-box"><div class="stat-k">Chip</div><div id="chipName" class="stat-v">—</div></div>
+          <div class="stat-box"><div class="stat-k">SPI Flash</div><div id="chipFlash" class="stat-v">—</div></div>
+          <div class="stat-box"><div class="stat-k">MAC Address</div><div id="chipMac" class="stat-v">—</div></div>
+          <div class="stat-box"><div class="stat-k">JEDEC ID</div><div id="chipJedec" class="stat-v">—</div></div>
+        </div>
+        <div id="partTableWrap" style="overflow-x:auto;">
+          <table class="part-table">
+            <thead><tr><th>Label</th><th>Type</th><th>Offset</th><th>Size</th></tr></thead>
+            <tbody id="partRows">
+              <tr><td colspan="4" style="color:var(--text-muted);">Tap Probe Chip over OTG to read live partition table @ 0x8000.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-sm" type="button" onclick="runHardReset()">Hard Reset</button>
+          <button class="btn btn-sm btn-danger" type="button" onclick="confirmErase()">Full Flash Erase</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <span class="section-title">ESP-IDF NVS v2 Builder</span>
+        <button class="btn btn-sm" type="button" onclick="addNvsRow()">+ Row</button>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <label style="font-size:11px;color:var(--text-dim);">Offset
+            <input id="nvsOffset" class="input" value="0x9000" />
+          </label>
+          <label style="font-size:11px;color:var(--text-dim);">Partition Size
+            <select id="nvsSize" class="input">
+              <option value="20480" selected>0x5000 (20 KB)</option>
+              <option value="24576">0x6000 (24 KB)</option>
+              <option value="32768">0x8000 (32 KB)</option>
+            </select>
+          </label>
+        </div>
+        <div id="nvsRows" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div class="grid-2">
+          <button class="btn btn-sm" type="button" onclick="exportNvs()">Save nvs.bin</button>
+          <button class="btn btn-primary" type="button" onclick="flashNvs()">Flash NVS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SERIAL MONITOR -->
+    <section id="tab-monitor" class="panel">
+      <div class="section-head">
+        <span class="section-title">OTG USB Serial Monitor</span>
+        <div style="display:flex;gap:6px;">
+          <select id="monBaud" class="input" style="width:92px;min-height:34px;">
+            <option value="115200" selected>115200</option>
+            <option value="921600">921600</option>
+            <option value="74880">74880</option>
+          </select>
+          <button id="monBtn" class="btn btn-sm btn-primary" type="button" onclick="toggleMonitor()">Start</button>
+          <button class="btn btn-sm" type="button" onclick="clearMonitor()">Clear</button>
+        </div>
+      </div>
+      <div id="serialLog" class="console tall">Ready. Connect ESP32-S3 over USB-C OTG and press Start.</div>
+      <div class="tx-row">
+        <input id="txInput" class="input" placeholder="Send UART command + Enter..." onkeydown="if(event.key==='Enter') sendTx()" />
+        <button class="btn btn-sm btn-primary" type="button" onclick="sendTx()">Send</button>
+      </div>
+    </section>
+
+    <!-- Live Operation Log Drawer (Always reachable) -->
+    <div class="card" style="padding:10px 12px;">
+      <div class="section-head">
+        <span class="section-title">Flasher Telemetry Log</span>
+        <button class="btn btn-sm" style="min-height:28px;font-size:11px;" type="button" onclick="document.getElementById('opLog').textContent=''">Clear</button>
+      </div>
+      <div id="opLog" class="console">s3forge Android OTG Studio ready. Supported: QinHeng 1A86:55D3 CDC, CH340, CP210x, FTDI, ESP32-S3 USB-JTAG.</div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" role="tablist" aria-label="Studio Sections">
+    <button class="nav-btn active" type="button" role="tab" aria-selected="true" onclick="switchTab('vault', this)">
+      <span class="nav-ico">&#9889;</span><span>Vault</span>
+    </button>
+    <button class="nav-btn" type="button" role="tab" aria-selected="false" onclick="switchTab('custom', this)">
+      <span class="nav-ico">&#128230;</span><span>Custom</span>
+    </button>
+    <button class="nav-btn" type="button" role="tab" aria-selected="false" onclick="switchTab('chip', this)">
+      <span class="nav-ico">&#128300;</span><span>Chip/NVS</span>
+    </button>
+    <button class="nav-btn" type="button" role="tab" aria-selected="false" onclick="switchTab('monitor', this)">
+      <span class="nav-ico">&gt;_</span><span>Monitor</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast" class="toast" role="alert"></div>
+
+<script>
+const hasBridge = typeof window.S3Forge !== 'undefined';
+let currentState = { connected: false, monitorActive: false };
+let nvsEntries = [
+  { namespace: 'wifi', key: 'ssid', kind: 'string', value: 'S3FORGE-AP' },
+  { namespace: 'wifi', key: 'pass', kind: 'string', value: 'esp32s3game' },
+  { namespace: 'cfg', key: 'baud', kind: 'u32', value: '921600' }
+];
+
+function bridgeCall(fn, ...args) {
+  if (!hasBridge) {
+    showToast('Android USB bridge inactive in browser preview.');
+    return null;
+  }
+  return window.S3Forge[fn](...args);
+}
+
+function selectedDeviceId() {
+  const val = parseInt(document.getElementById('portSelect').value || '-1', 10);
+  return Number.isNaN(val) ? -1 : val;
+}
+
+function flashOpts() {
+  return {
+    baud: parseInt(document.getElementById('baudSelect').value, 10) || 921600,
+    verify: document.getElementById('verifyMd5').checked,
+    erase: document.getElementById('eraseBefore').checked
+  };
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-selected', 'false');
+  });
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
+}
+
+function appendLog(line) {
+  const box = document.getElementById('opLog');
+  box.textContent += '\n' + line;
+  box.scrollTop = box.scrollHeight;
+}
+
+function refreshPorts() {
+  if (!hasBridge) return;
+  try {
+    const res = JSON.parse(bridgeCall('listPortsJson'));
+    const sel = document.getElementById('portSelect');
+    const prev = sel.value;
+    sel.innerHTML = '';
+    if (!res.ports || res.ports.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '-1';
+      opt.textContent = 'Plug ESP32-S3 via USB-C OTG...';
+      sel.appendChild(opt);
+    } else {
+      res.ports.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = String(p.deviceId);
+        opt.textContent = `${p.vendorId}:${p.productId} · ${p.driver} · ${p.productName}`;
+        sel.appendChild(opt);
+      });
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+    currentState.connected = Boolean(res.connected);
+    const badge = document.getElementById('usbBadge');
+    const badgeTxt = document.getElementById('usbBadgeText');
+    const connBtn = document.getElementById('connectBtn');
+    if (res.connected) {
+      badge.classList.add('live');
+      const activePort = res.ports.find(p => p.connected);
+      badgeTxt.textContent = activePort ? `${activePort.vendorId}:${activePort.productId}` : 'OTG Connected';
+      connBtn.textContent = 'Disconnect';
+      connBtn.classList.remove('btn-primary');
+    } else {
+      badge.classList.remove('live');
+      badgeTxt.textContent = res.ports.length ? 'OTG Ready' : 'No OTG';
+      connBtn.textContent = 'Connect';
+      connBtn.classList.add('btn-primary');
+    }
+  } catch (e) {
+    appendLog('Scan error: ' + e);
+  }
+}
+
+function toggleConnect() {
+  if (currentState.connected) {
+    bridgeCall('disconnectPort');
+  } else {
+    bridgeCall('connectPort', selectedDeviceId());
+  }
+}
+
+function loadVault() {
+  if (!hasBridge) return;
+  const items = JSON.parse(bridgeCall('getVaultJson'));
+  const container = document.getElementById('vaultList');
+  container.innerHTML = '';
+  items.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'vault-card';
+    card.innerHTML = `
+      <div class="vault-top">
+        <div>
+          <div class="vault-name">${escapeHtml(item.name)}</div>
+        </div>
+        <span class="tag">${escapeHtml(item.tag)}</span>
+      </div>
+      <div class="vault-desc">${escapeHtml(item.summary)}</div>
+      <div class="softap-chip">Wi-Fi: ${escapeHtml(item.softap)}</div>
+      <button class="btn btn-primary" type="button" onclick="flashVault('${escapeAttr(item.asset)}', '${escapeAttr(item.name)}')">
+        Flash to ${escapeHtml(item.chip)}
+      </button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function flashVault(assetPath, title) {
+  const opts = flashOpts();
+  setProgress(true, `Flashing ${title}...`, 2);
+  bridgeCall('flashVaultBundle', assetPath, selectedDeviceId(), opts.baud, opts.verify, opts.erase);
+}
+
+function refreshCustomSegments() {
+  if (!hasBridge) return;
+  const segs = JSON.parse(bridgeCall('getPickedSegmentsJson'));
+  const emptyEl = document.getElementById('customEmpty');
+  const listEl = document.getElementById('customSegments');
+  listEl.innerHTML = '';
+  emptyEl.style.display = segs.length === 0 ? 'block' : 'none';
+  segs.forEach(seg => {
+    const row = document.createElement('div');
+    row.className = 'seg-row';
+    row.innerHTML = `
+      <div>
+        <div class="seg-name">${escapeHtml(seg.name)}</div>
+        <div class="seg-size">${escapeHtml(seg.sizeHuman)}</div>
+      </div>
+      <input class="input" value="${escapeAttr(seg.offsetHex)}" aria-label="Hex Offset"
+        onchange="bridgeCall('updateSegmentOffset', ${seg.index}, this.value)" />
+      <button class="btn btn-sm btn-danger" type="button" onclick="bridgeCall('removeSegment', ${seg.index})">&times;</button>
+    `;
+    listEl.appendChild(row);
+  });
+}
+
+function flashCustomQueue() {
+  const opts = flashOpts();
+  setProgress(true, 'Flashing custom segments...', 2);
+  bridgeCall('flashPickedSegments', selectedDeviceId(), opts.baud, opts.verify, opts.erase);
+}
+
+function runProbe() {
+  appendLog('Probing silicon & partition table...');
+  bridgeCall('probeChip', selectedDeviceId());
+}
+
+function runHardReset() {
+  bridgeCall('hardResetChip', selectedDeviceId());
+}
+
+function confirmErase() {
+  if (confirm('Erase the entire SPI flash chip? This wipes bootloader, NVS, and firmware.')) {
+    bridgeCall('eraseFlash', selectedDeviceId());
+  }
+}
+
+function renderNvs() {
+  const wrap = document.getElementById('nvsRows');
+  wrap.innerHTML = '';
+  nvsEntries.forEach((row, idx) => {
+    const div = document.createElement('div');
+    div.className = 'nvs-row';
+    div.innerHTML = `
+      <input class="input" placeholder="ns" value="${escapeAttr(row.namespace)}" onchange="nvsEntries[${idx}].namespace=this.value" />
+      <input class="input" placeholder="key" value="${escapeAttr(row.key)}" onchange="nvsEntries[${idx}].key=this.value" />
+      <select class="input" onchange="nvsEntries[${idx}].kind=this.value">
+        ${['string','u8','i8','u16','i16','u32','i32'].map(k => `<option value="${k}" ${row.kind===k?'selected':''}>${k}</option>`).join('')}
+      </select>
+      <input class="input" placeholder="value" value="${escapeAttr(row.value)}" onchange="nvsEntries[${idx}].value=this.value" />
+      <button class="btn btn-sm btn-danger" type="button" onclick="nvsEntries.splice(${idx},1);renderNvs()">&times;</button>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function addNvsRow() {
+  nvsEntries.push({ namespace: 'cfg', key: 'param', kind: 'string', value: '1' });
+  renderNvs();
+}
+
+function flashNvs() {
+  const offset = document.getElementById('nvsOffset').value.trim();
+  const size = parseInt(document.getElementById('nvsSize').value, 10) || 20480;
+  const baud = parseInt(document.getElementById('baudSelect').value, 10) || 921600;
+  setProgress(true, `Flashing NVS @ ${offset}...`, 10);
+  bridgeCall('flashNvsJson', JSON.stringify(nvsEntries), offset, size, selectedDeviceId(), baud);
+}
+
+function exportNvs() {
+  const size = parseInt(document.getElementById('nvsSize').value, 10) || 20480;
+  bridgeCall('exportNvsBin', JSON.stringify(nvsEntries), size);
+}
+
+function toggleMonitor() {
+  if (currentState.monitorActive) {
+    bridgeCall('stopMonitor');
+  } else {
+    const baud = parseInt(document.getElementById('monBaud').value, 10) || 115200;
+    bridgeCall('startMonitor', selectedDeviceId(), baud);
+  }
+}
+
+function clearMonitor() {
+  document.getElementById('serialLog').textContent = '';
+}
+
+function sendTx() {
+  const inp = document.getElementById('txInput');
+  if (!inp.value) return;
+  bridgeCall('sendSerial', inp.value + '\r\n');
+  inp.value = '';
+}
+
+function setProgress(active, label, pct) {
+  const card = document.getElementById('progressCard');
+  card.classList.toggle('active', active);
+  if (label) document.getElementById('progressLabel').textContent = label;
+  if (typeof pct === 'number') {
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+}
+
+window.__forgeEvent = function(type, payload) {
+  if (type === 'usbChanged') {
+    refreshPorts();
+  } else if (type === 'log') {
+    appendLog(payload.line);
+  } else if (type === 'progress') {
+    setProgress(true, `[${payload.segIndex}/${payload.segCount}] ${payload.segName}`, payload.percent);
+  } else if (type === 'flashDone') {
+    setProgress(true, 'Complete & Resetting...', 100);
+    showToast('Flashed: ' + payload.title);
+    setTimeout(() => setProgress(false, '', 0), 2200);
+  } else if (type === 'probeResult') {
+    document.getElementById('chipName').textContent = payload.chipName + (payload.usbJtag ? ' (JTAG)' : '');
+    document.getElementById('chipFlash').textContent = payload.flashSizeMb + ' MB';
+    document.getElementById('chipMac').textContent = payload.macAddress;
+    document.getElementById('chipJedec').textContent = payload.jedecHex;
+    const tbody = document.getElementById('partRows');
+    tbody.innerHTML = '';
+    if (!payload.partitions || payload.partitions.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">Empty or non-standard partition table @ 0x8000.</td></tr>';
+    } else {
+      payload.partitions.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${escapeHtml(p.label)}</td><td>${escapeHtml(p.ptype + '/' + p.subtype)}</td><td>${escapeHtml(p.offsetHex)}</td><td>${escapeHtml(p.sizeHuman)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    showToast(`Detected ${payload.chipName} (${payload.flashSizeMb} MB)`);
+  } else if (type === 'customChanged') {
+    refreshCustomSegments();
+  } else if (type === 'monitorState') {
+    currentState.monitorActive = Boolean(payload.active);
+    const btn = document.getElementById('monBtn');
+    btn.textContent = currentState.monitorActive ? 'Stop' : 'Start';
+    btn.classList.toggle('btn-danger', currentState.monitorActive);
+    btn.classList.toggle('btn-primary', !currentState.monitorActive);
+  } else if (type === 'serialRx') {
+    const mon = document.getElementById('serialLog');
+    mon.textContent += payload.text;
+    if (mon.textContent.length > 48000) {
+      mon.textContent = mon.textContent.slice(-36000);
+    }
+    mon.scrollTop = mon.scrollHeight;
+  } else if (type === 'toast') {
+    showToast(payload.message);
+  } else if (type === 'error') {
+    setProgress(false, '', 0);
+    showToast(payload.message);
+  }
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function escapeAttr(s) {
+  return escapeHtml(s);
+}
+
+renderNvs();
+loadVault();
+refreshPorts();
+refreshCustomSegments();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "zombies-s3",
+    "asset": "vault/zombies-s3.zip",
+    "name": "DEAD SECTOR // Co-Op Zombies",
+    "tag": "3D CO-OP FPS",
+    "chip": "ESP32-S3",
+    "softap": "DEADSECTOR-S3 @ 192.168.4.1",
+    "baud": 921600,
+    "summary": "Call of Duty Zombies-style 3D WebGL Co-Op shooter hosted over SoftAP WebSockets with Mystery Box, Pack-a-Punch, Perk-a-Colas, barricades, and waves."
+  },
+  {
+    "id": "pubg-s3",
+    "asset": "vault/pubg-s3.zip",
+    "name": "ERANGEL-S3 // Battlegrounds",
+    "tag": "BATTLE ROYALE",
+    "chip": "ESP32-S3",
+    "softap": "ERANGEL-S3 @ 192.168.4.1",
+    "baud": 921600,
+    "summary": "16-survivor 3D Battle Royale with C-130 plane drop, shrinking Blue Zone + damage phases, Airdrops, level-3 armor, scopes, and bot + phone co-op."
+  },
+  {
+    "id": "hyperion-s3",
+    "asset": "vault/hyperion-s3.zip",
+    "name": "HYPERION-S3 // Voidbreaker",
+    "tag": "3D CANYON FPS",
+    "chip": "ESP32-S3",
+    "softap": "HYPERION-S3 @ 192.168.4.1",
+    "baud": 921600,
+    "summary": "Fast-paced 3D WebGL Co-Op canyon arena shooter with procedural WebAudio SFX, mobile twin-stick HUD, and WebSocket multiplayer sync."
+  },
+  {
+    "id": "okey101-s3",
+    "asset": "vault/okey101-s3.zip",
+    "name": "OKEY101-S3 // Kahvehane Deluxe",
+    "tag": "MULTIPLAYER",
+    "chip": "ESP32-S3",
+    "softap": "OKEY101-S3 @ 192.168.4.1",
+    "baud": 921600,
+    "summary": "Full multiplayer Katlamali 101 Okey hosted on ESP32-S3 SoftAP with real-time rack tiles, melds, penalty scoring, and cafe table aesthetics."
+  }
+]

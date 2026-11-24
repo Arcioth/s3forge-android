@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QinHeng USB Single Serial (ESP32-S3 WCH CDC-ACM: 0x1A86:0x55D3) & CH343/CH9102 -->
+    <usb-device vendor-id="6790" product-id="21971" />
+    <usb-device vendor-id="6790" product-id="21972" />
+    <usb-device vendor-id="6790" product-id="21980" />
+    <usb-device vendor-id="6790" product-id="21973" />
+    <!-- WCH CH340 / CH341 (0x1A86:0x7523 / 0x5523) -->
+    <usb-device vendor-id="6790" product-id="29987" />
+    <usb-device vendor-id="6790" product-id="21795" />
+    <!-- Silicon Labs CP210x (0x10C4:0xEA60 / 0xEA70) -->
+    <usb-device vendor-id="4292" product-id="60000" />
+    <usb-device vendor-id="4292" product-id="60016" />
+    <!-- FTDI FT232R / FT2232 (0x0403:0x6001 / 0x6010 / 0x6015) -->
+    <usb-device vendor-id="1027" product-id="24577" />
+    <usb-device vendor-id="1027" product-id="24592" />
+    <usb-device vendor-id="1027" product-id="24597" />
+    <!-- Espressif native USB JTAG/Serial & USB-OTG (0x303A:0x1001 / 0x0002 / 0x1002) -->
+    <usb-device vendor-id="12346" product-id="4097" />
+    <usb-device vendor-id="12346" product-id="2" />
+    <usb-device vendor-id="12346" product-id="4098" />
+    <!-- Generic USB CDC-ACM (class=2, subclass=2) -->
+    <usb-device class="2" subclass="2" />
+</resources>
