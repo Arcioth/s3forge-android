@@ -1,5 +1,15 @@
 [
   {
+    "id": "outonparole-s3",
+    "asset": "vault/outonparole-s3.zip",
+    "name": "OUT ON PAROLE // Open-World Crime",
+    "tag": "OPEN WORLD MP",
+    "chip": "ESP32-S3",
+    "softap": "OUTONPAROLE-S3 @ 192.168.4.1",
+    "baud": 921600,
+    "summary": "Synced 3D open-world crime city adapted from shaydex-codes/outonparole: 18 cars across 10 classes, Walt's 5 co-op jobs, Pawn Kings, Pay'n'Spray, cops & helicopter, day/night sync, and full Tablet + PC controls."
+  },
+  {
     "id": "zombies-s3",
     "asset": "vault/zombies-s3.zip",
     "name": "DEAD SECTOR // Co-Op Zombies",
